@@ -110,6 +110,9 @@
       animation: project-card-reveal 850ms cubic-bezier(.34,1.56,.64,1) both;
       animation-delay: var(--card-delay, 0ms);
     }
+    .work-page.is-visible.is-reversing .project-card {
+      animation-delay: var(--reverse-card-delay, 0ms);
+    }
     @keyframes project-card-reveal {
       from { opacity: 0; transform: scale(.78); }
       to { opacity: 1; transform: scale(1); }
@@ -322,9 +325,22 @@
       });
 
       workPage.querySelectorAll('.project-card').forEach((card, index) => {
-        card.style.setProperty('--card-delay', `${Math.floor(index / 2) * 180}ms`);
+        const row = Math.floor(index / 2);
+        card.style.setProperty('--card-row', row);
+        card.style.setProperty('--card-delay', `${row * 180}ms`);
+        card.style.setProperty('--reverse-card-delay', `${(2 - row) * 180}ms`);
       });
       workPage.classList.add('has-motion');
+
+      let lastScrollY = window.scrollY;
+      let scrollDirection = 'down';
+      window.addEventListener('scroll', () => {
+        const currentScrollY = window.scrollY;
+        if (currentScrollY !== lastScrollY) {
+          scrollDirection = currentScrollY < lastScrollY ? 'up' : 'down';
+          lastScrollY = currentScrollY;
+        }
+      }, { passive: true });
 
       if (!('IntersectionObserver' in window)) {
         workPage.classList.add('is-visible');
@@ -333,6 +349,7 @@
 
       const observer = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) {
+          workPage.classList.toggle('is-reversing', scrollDirection === 'up');
           workPage.classList.add('is-visible');
         } else {
           workPage.classList.remove('is-visible');

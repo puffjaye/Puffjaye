@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
   <title>Jaye — UI/UX Design</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preload" href="outputs/project-archive-3d.glb" as="fetch" type="model/gltf-binary" crossorigin="anonymous" fetchpriority="high" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
   <style>
@@ -44,7 +45,7 @@
       font-size: 16px; font-weight: 400; line-height: 1.2; letter-spacing: .02em; white-space: nowrap;
     }
     .top-right { display: flex; gap: 12px; align-items: center; }
-    .stage { position: absolute; inset: 50% 0 auto; height: 430px; transform: translateY(-50%); }
+    .stage { position: absolute; inset: 50% 0 auto; height: clamp(340px, calc(21.635vw + 118px), 430px); transform: translateY(-50%); }
     .intro {
       position: absolute; top: 50%; width: 83.3333vw; transform: translateY(-50%);
       color: rgba(255,255,255,.1); font-weight: 700; font-size: clamp(24px,6.9444vw,100px);
@@ -66,11 +67,13 @@
     .intro-right { left: 58.2639vw; }
     .folder-assembly {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-      width: min(960px, 80vw); aspect-ratio: 2 / 1.557; z-index: 1;
+      width: clamp(390px, calc(69.71vw - 44px), 960px); aspect-ratio: 2 / 1.557; z-index: 1;
     }
     .archive-model {
       position: relative; z-index: 2; display: block; width: 100%; height: 100%; background: transparent;
-      --poster-color: transparent; touch-action: none; cursor: grab; outline: none;
+      border: 0; outline: 0; box-shadow: none; background-color: transparent !important;
+      --poster-color: transparent; --progress-bar-color: transparent; --progress-mask: transparent;
+      touch-action: none; cursor: grab;
     }
     .archive-model:active { cursor: grabbing; }
     .archive-model { filter: saturate(.648) brightness(1.1); }
@@ -88,8 +91,8 @@
     }
     .work-title {
       position: absolute; left: clamp(24px, 4.63vw, 80px); top: 50%; transform: translateY(-50%);
-      width: min(467px, 32vw); margin: 0; display: flex; flex-direction: column;
-      font-size: clamp(32px, 3.704vw, 64px); font-weight: 700; letter-spacing: -.045em;
+      width: min(467px, 45.6vw); margin: 0; display: flex; flex-direction: column;
+      font-size: clamp(36px, 5.078vw, 64px); font-weight: 700; letter-spacing: 0;
       line-height: .82; text-transform: uppercase;
     }
     .work-title-char { display: inline; }
@@ -152,6 +155,9 @@
     .contact-secondary { display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: .87; font-weight: 300; }
     .contact-secondary p { margin: 0; }
     .contact-phone { text-transform: uppercase; }
+    @media (min-width: 601px) and (max-width: 1100px) {
+      .contact-details { top: 74%; font-size: 16px; }
+    }
     body.modal-open { overflow: hidden; padding-right: var(--modal-scrollbar-gap, 0px); }
     .project-modal {
       position: fixed; inset: 0; z-index: 20; display: none;
@@ -181,9 +187,13 @@
     }
     .project-modal-close:hover { background: #5E5E5E; }
     .project-modal-close img { display: block; width: 28px; height: 28px; }
+    @media (min-width: 601px) and (max-width: 1100px) {
+      .project-modal-dialog { width: min(880px, calc(100vw - 144px)); margin: 72px auto 0; }
+      .project-modal-close { top: 24px; right: 24px; }
+    }
     @media (max-width: 600px) {
-      .project-modal-dialog { width: calc(100% - 24px); }
-      .project-modal-close { top: 16px; right: 16px; }
+      .project-modal-dialog { width: calc(100% - 48px); margin: 64px auto 0; }
+      .project-modal-close { top: 16px; right: 24px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .intro { visibility: visible; }
@@ -192,25 +202,29 @@
       .work-page.has-motion .project-card { opacity: 1; animation: none; transform: none; }
     }
     @media (max-width: 600px) {
-      .page { min-height: 520px; }
-      .top, .bottom { flex-basis: 64px; padding: 0 22px; font-size: 13px; }
+      .page { height: 844px; min-height: 844px; max-height: none; }
+      .top, .bottom { flex-basis: 64px; padding: 0 22px; font-size: 14px; }
       .top-right { gap: 9px; }
       .stage { height: 380px; }
-      .intro { width: 86vw; font-size: clamp(23px,6.95vw,42px); }
-      .intro-left { left: -42vw; }
-      .intro-right { left: 58vw; }
-      .folder-assembly { width: min(390px, 82vw); }
+      .intro { width: 100vw; left: 0; top: 2.5%; transform: none; font-size: clamp(30px,9.23vw,36px); }
+      .intro-copy { width: 110vw; max-width: none; margin: 0 0 0 -5vw; white-space: nowrap; }
+      .intro-left { left: 0; }
+      .intro-right { left: 0; top: 58.5%; }
+      .folder-assembly { width: min(390px, 98.4vw); }
       .work-page {
-        --tile-size: min(236px, calc((100vw - 60px - var(--gallery-gap-x)) / 2));
+        --tile-size: min(236px, calc((100vw - 48px - var(--gallery-gap-x)) / 2));
         --gallery-gap-x: 16px; --gallery-gap-y: 16px;
-        height: 840px; min-height: 840px;
+        height: 971px; min-height: 971px;
       }
       .work-title {
-        left: 22px; top: 42px; transform: none; width: auto;
-        font-size: clamp(36px, 10vw, 44px); line-height: .88; letter-spacing: -.045em;
+        left: 24px; top: 120px; transform: none; width: 268px;
+        font-size: 36px; line-height: .82; letter-spacing: 0;
       }
-      .project-grid { right: 22px; top: 210px; transform: none; }
+      .project-grid { right: 24px; top: 290px; transform: none; }
       .project-card { border-radius: 12px; }
+      .contact-page { height: 668px; min-height: 668px; }
+      .contact-title { font-size: 82px; }
+      .contact-details { top: 48%; }
     }
   </style>
 </head>
@@ -249,7 +263,7 @@
     <h1 class="work-title" id="work-title"><span class="work-title-line">Things I've</span><span class="work-title-line">Made &amp;</span><span class="work-title-line">Designed</span></h1>
     <div class="project-grid" aria-label="Selected projects">
       <div class="project-card" aria-hidden="true"></div>
-      <button class="project-card project-card--interactive project-card--matches" type="button" aria-label="Open Footybot project"><img src="assets/page2-project-2.png" alt="" /></button>
+      <button class="project-card project-card--interactive project-card--matches" type="button" aria-label="Open Footybot project" data-modal-image="assets/footybot-project.jpg" data-modal-alt="Footybot project presentation, scroll to explore the complete design"><img src="assets/page2-project-2.png" alt="" /></button>
       <button class="project-card project-card--interactive project-card--all-scores" type="button" aria-label="Open Footybot project"><img src="assets/page2-project-1.png" alt="" /></button>
       <div class="project-card" aria-hidden="true"></div>
       <div class="project-card" aria-hidden="true"></div>
@@ -277,18 +291,36 @@
     </button>
   </div>
   <script>
-    document.querySelectorAll('.intro').forEach((element) => {
-      const copy = element.querySelector('.intro-copy');
-      const text = copy.textContent.trim();
-      const characters = Array.from(text, (character, index) => {
-        const span = document.createElement('span');
-        span.className = 'intro-char';
-        span.textContent = character;
-        span.style.animationDelay = `${index * 18}ms`;
-        return span;
-      });
-      copy.replaceChildren(...characters);
-    });
+    (() => {
+      const mobileIntroLines = [
+        "Hi, I'm Jaye — a UI",
+        'Designer passionate',
+        'about creating',
+        'thoughtful digital',
+        'experiences.'
+      ];
+      const mobileLayout = window.matchMedia('(max-width: 600px)');
+      const introCopies = [...document.querySelectorAll('.intro-copy')];
+
+      const renderIntroCopy = (copy) => {
+        const originalText = copy.dataset.originalText || copy.textContent.trim();
+        copy.dataset.originalText = originalText;
+        const layoutText = mobileLayout.matches ? mobileIntroLines.join('\n') : originalText;
+        let characterIndex = 0;
+        const nodes = Array.from(layoutText, (character) => {
+          if (character === '\n') return document.createElement('br');
+          const span = document.createElement('span');
+          span.className = 'intro-char';
+          span.textContent = character;
+          span.style.animationDelay = `${characterIndex++ * 18}ms`;
+          return span;
+        });
+        copy.replaceChildren(...nodes);
+      };
+
+      introCopies.forEach(renderIntroCopy);
+      mobileLayout.addEventListener('change', () => introCopies.forEach(renderIntroCopy));
+    })();
 
     (() => {
       const page = document.querySelector('.page');

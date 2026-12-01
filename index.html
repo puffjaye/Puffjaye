@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#000000" />
+  <title>Jaye — UI/UX Design</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Google Sans Flex";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("./assets/fonts/google-sans-flex-400-latin.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Google Sans Flex";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("./assets/fonts/google-sans-flex-700-latin.woff2") format("woff2");
+    }
+    :root { color-scheme: dark; font-family: "Google Sans Flex", Inter, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #000; }
+    html { scrollbar-width: thin; scrollbar-color: #5e5e5e #111; }
+    html::-webkit-scrollbar { width: 12px; }
+    html::-webkit-scrollbar-track { background: #111; }
+    html::-webkit-scrollbar-thumb { background: #5e5e5e; border: 3px solid #111; border-radius: 999px; }
+    html.modal-open { overflow: hidden; scrollbar-width: none; }
+    html.modal-open::-webkit-scrollbar { display: none; }
+    body { color: #f5f5f5; }
+    .page {
+      position: relative; isolation: isolate; overflow: hidden; width: 100%;
+      height: 100svh; min-height: 540px; max-height: 900px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+      background: #000;
+    }
+    .top, .bottom {
+      z-index: 2; flex: 0 0 72px; width: 100%; padding: 0 5.5556vw;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 16px; font-weight: 400; line-height: 1.2; letter-spacing: .02em; white-space: nowrap;
+    }
+    .top-right { display: flex; gap: 12px; align-items: center; }
+    .stage { position: absolute; inset: 50% 0 auto; height: 430px; transform: translateY(-50%); }
+    .intro {
+      position: absolute; top: 50%; width: 83.3333vw; transform: translateY(-50%);
+      color: rgba(255,255,255,.1); font-weight: 700; font-size: clamp(24px,6.9444vw,100px);
+      font-family: "Google Sans Flex", Inter, Arial, sans-serif;
+      font-optical-sizing: none; font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
+      letter-spacing: normal; line-height: 0; text-align: center; text-transform: uppercase;
+      word-break: break-word; overflow-wrap: break-word; pointer-events: none; visibility: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .intro-copy { margin: 0; line-height: .82; }
+    .intro.is-typing { visibility: visible; }
+    .intro-char { display: inline; opacity: 0; animation: none; }
+    .intro.is-typing .intro-char { animation: intro-letter-in 90ms ease-out both; }
+    @keyframes intro-letter-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .intro-left { left: -41.5972vw; }
+    .intro-right { left: 58.2639vw; }
+    .folder-assembly {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+      width: min(960px, 80vw); aspect-ratio: 2 / 1.557; z-index: 1;
+    }
+    .archive-model {
+      position: relative; z-index: 2; display: block; width: 100%; height: 100%; background: transparent;
+      --poster-color: transparent; touch-action: none; cursor: grab; outline: none;
+    }
+    .archive-model:active { cursor: grabbing; }
+    .model-fallback {
+      position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%;
+      object-fit: contain; background: #000;
+    }
+    .archive-model, .model-fallback { filter: saturate(.648) brightness(1.1); }
+    .folder-assembly.is-ready .model-fallback { display: none; }
+    @media (min-width: 1440px) {
+      .intro { width: 1200px; }
+      .intro-left { left: -599px; }
+      .intro-right { left: auto; right: -599px; }
+    }
+    .work-page {
+      --tile-size: min(236px, calc((100svh - 192px) / 3), calc((42vw - var(--gallery-gap-x)) / 2));
+      --gallery-gap-x: clamp(16px, 1.447vw, 25px);
+      --gallery-gap-y: clamp(16px, 1.389vw, 24px);
+      position: relative; isolation: isolate; overflow: hidden; width: 100%;
+      height: min(100svh, 900px); min-height: 620px; background: #000; color: #fff;
+    }
+    .work-title {
+      position: absolute; left: clamp(24px, 4.63vw, 80px); top: 50%; transform: translateY(-50%);
+      width: min(467px, 32vw); margin: 0; display: flex; flex-direction: column;
+      font-size: clamp(32px, 3.704vw, 64px); font-weight: 700; letter-spacing: -.045em;
+      line-height: .82; text-transform: uppercase;
+    }
+    .work-title-char { display: inline; }
+    .work-page.has-motion:not(.is-visible) .work-title-char { opacity: 0; }
+    .work-page.is-visible .work-title-char { animation: intro-letter-in 90ms ease-out both; }
+    .project-grid {
+      position: absolute; right: clamp(24px, 4.167vw, 72px); top: 50%; transform: translateY(-50%);
+      display: grid; grid-template-columns: repeat(2, var(--tile-size));
+      gap: var(--gallery-gap-y) var(--gallery-gap-x);
+    }
+    .project-card {
+      position: relative; width: var(--tile-size); aspect-ratio: 1; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: #000;
+    }
+    button.project-card { padding: 0; color: inherit; font: inherit; text-align: left; appearance: none; cursor: pointer; }
+    .work-page.has-motion:not(.is-visible) .project-card { opacity: 0; transform: scale(.78); }
+    .work-page.is-visible .project-card {
+      animation: project-card-reveal 850ms cubic-bezier(.34,1.56,.64,1) both;
+      animation-delay: var(--card-delay, 0ms);
+    }
+    @keyframes project-card-reveal {
+      from { opacity: 0; transform: scale(.78); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .project-card--interactive {
+      transition: border-color 420ms cubic-bezier(.2,.75,.25,1),
+                  box-shadow 420ms cubic-bezier(.2,.75,.25,1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .project-card--interactive:hover {
+        border-color: rgba(255,255,255,.6);
+        box-shadow: 0 0 40px 0 rgba(255,255,255,.24);
+      }
+    }
+    .project-card img { position: absolute; max-width: none; height: auto; object-fit: fill; pointer-events: none; }
+    .project-card--all-scores img { left: -27.47%; top: -12.88%; width: 154.74%; height: 125.29%; }
+    .project-card--matches img { left: -5.41%; top: -14.31%; width: 110.42%; height: 257%; }
+    .project-card--school img { left: -31.78%; top: -16.1%; width: 163.14%; height: 338.14%; }
+    .contact-page {
+      position: relative; isolation: isolate; overflow: hidden; width: 100%;
+      container-type: inline-size; height: min(100svh, 900px); min-height: 520px;
+      background: #000; color: #fff;
+    }
+    .contact-title {
+      position: absolute; left: 0; top: 28.194%; width: 100%; margin: 0;
+      color: rgba(255,255,255,.06); font-size: 21.34vw; font-size: 21.34cqw; font-weight: 700;
+      line-height: .82; text-align: center; text-transform: uppercase;
+      white-space: nowrap; pointer-events: none;
+    }
+    .contact-details {
+      position: absolute; top: 78.111%; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      margin: 0; padding: 0 24px; font-size: clamp(12px, .926vw, 16px);
+      font-style: normal; letter-spacing: .02em; line-height: 1.2; white-space: nowrap;
+    }
+    .contact-email { margin: 0; font-weight: 600; }
+    .contact-secondary { display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: .87; font-weight: 300; }
+    .contact-secondary p { margin: 0; }
+    .contact-phone { text-transform: uppercase; }
+    body.modal-open { overflow: hidden; padding-right: var(--modal-scrollbar-gap, 0px); }
+    .project-modal {
+      position: fixed; inset: 0; z-index: 20; display: none;
+      overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+      scrollbar-color: #5e5e5e #111; background: rgba(23,23,23,.8);
+    }
+    .project-modal::-webkit-scrollbar { width: 8px; }
+    .project-modal::-webkit-scrollbar-track { background: #111; }
+    .project-modal::-webkit-scrollbar-thumb { background: #5e5e5e; border: 2px solid #111; border-radius: 999px; }
+    .project-modal.is-open { display: block; }
+    .project-modal-dialog {
+      position: relative; width: min(1280px, calc(100% - 48px));
+      margin: clamp(48px,4.63vw,80px) auto 0; background: #000;
+      border: 0; outline: 0; box-shadow: none; overflow: hidden;
+    }
+    .project-modal-image-frame {
+      position: relative;
+      width: 100%; overflow: hidden; border: 0; outline: 0; box-shadow: none;
+    }
+    .project-modal-image { display: block; width: 100%; height: auto; border: 0; outline: 0; box-shadow: none; }
+    .project-modal-close {
+      position: fixed; z-index: 1; top: 32px; right: 32px; width: 36px; height: 36px;
+      display: grid; place-items: center; padding: 4px; border: 0; border-radius: 50%;
+      background: rgba(0,0,0,.35); backdrop-filter: blur(6px); cursor: pointer;
+      transition: background-color 180ms ease;
+    }
+    .project-modal-close:hover { background: #5E5E5E; }
+    .project-modal-close img { display: block; width: 28px; height: 28px; }
+    @media (max-width: 600px) {
+      .project-modal-dialog { width: calc(100% - 24px); }
+      .project-modal-close { top: 16px; right: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro { visibility: visible; }
+      .intro-char { opacity: 1; animation: none; }
+      .work-page.has-motion .work-title-char,
+      .work-page.has-motion .project-card { opacity: 1; animation: none; transform: none; }
+    }
+    @media (max-width: 600px) {
+      .page { min-height: 520px; }
+      .top, .bottom { flex-basis: 64px; padding: 0 22px; font-size: 13px; }
+      .top-right { gap: 9px; }
+      .stage { height: 380px; }
+      .intro { width: 86vw; font-size: clamp(23px,6.95vw,42px); }
+      .intro-left { left: -42vw; }
+      .intro-right { left: 58vw; }
+      .folder-assembly { width: min(390px, 82vw); }
+      .work-page {
+        --tile-size: min(236px, calc((100vw - 60px - var(--gallery-gap-x)) / 2));
+        --gallery-gap-x: 16px; --gallery-gap-y: 16px;
+        height: 840px; min-height: 840px;
+      }
+      .work-title {
+        left: 22px; top: 42px; transform: none; width: auto;
+        font-size: clamp(36px, 10vw, 44px); line-height: .88; letter-spacing: -.045em;
+      }
+      .project-grid { right: 22px; top: 210px; transform: none; }
+      .project-card { border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <span>2025 - 2026</span>
+      <span class="top-right"><span>UI&amp;UX</span><span>·</span><span>Design</span></span>
+    </header>
+    <section class="stage" aria-label="Jaye's design portfolio">
+      <div class="intro intro-left" aria-hidden="true"><p class="intro-copy">Hi, I'm Jaye — a UI Designer passionate about creating thoughtful digital experiences.</p></div>
+      <div class="intro intro-right" aria-hidden="true"><p class="intro-copy">Hi, I'm Jaye — a UI Designer passionate about creating thoughtful digital experiences.</p></div>
+      <div class="folder-assembly" aria-label="Project archive">
+        <img class="model-fallback" src="assets/project-folder.png" alt="" />
+        <model-viewer
+          id="archive-model"
+          class="archive-model"
+          src="outputs/project-archive-3d.glb"
+          alt="A layered kraft paper project archive folder"
+          camera-orbit="0deg 90deg auto"
+          camera-target="auto auto auto"
+          field-of-view="30deg"
+          auto-rotate
+          auto-rotate-delay="0"
+          rotation-per-second="-13deg"
+          interaction-prompt="none"
+          shadow-intensity="0.35"
+          exposure="1.05">
+        </model-viewer>
+      </div>
+    </section>
+    <footer class="bottom"><span>@PUFFJAYE</span><span>COLLECTION</span></footer>
+  </main>
+  <section class="work-page" aria-labelledby="work-title">
+    <h1 class="work-title" id="work-title"><span class="work-title-line">Things I've</span><span class="work-title-line">Made &amp;</span><span class="work-title-line">Designed</span></h1>
+    <div class="project-grid" aria-label="Selected projects">
+      <div class="project-card" aria-hidden="true"></div>
+      <button class="project-card project-card--interactive project-card--matches" type="button" aria-label="Open Footybot project"><img src="assets/page2-project-2.png" alt="" /></button>
+      <button class="project-card project-card--interactive project-card--all-scores" type="button" aria-label="Open Footybot project"><img src="assets/page2-project-1.png" alt="" /></button>
+      <div class="project-card" aria-hidden="true"></div>
+      <div class="project-card" aria-hidden="true"></div>
+      <button class="project-card project-card--interactive project-card--school" type="button" aria-label="Open Huizhiyun project" data-modal-image="assets/huizhiyun-project.jpg" data-modal-alt="汇智云项目完整长图"><img src="assets/page2-project-3.png" alt="" /></button>
+    </div>
+  </section>
+  <section class="contact-page" aria-labelledby="contact-title">
+    <h1 class="contact-title" id="contact-title">Contact</h1>
+    <address class="contact-details">
+      <p class="contact-email">EMAIL: puffjaye7@163.com</p>
+      <div class="contact-secondary">
+        <p>WECHAT: s53831028</p>
+        <p class="contact-phone">PHONE: 13251236336</p>
+      </div>
+    </address>
+  </section>
+  <div class="project-modal" id="project-modal" aria-hidden="true">
+    <div class="project-modal-dialog" role="dialog" aria-modal="true" aria-label="Footybot project">
+      <div class="project-modal-image-frame">
+        <img class="project-modal-image" data-src="assets/footybot-project.jpg" alt="Footybot project presentation, scroll to explore the complete design" />
+      </div>
+    </div>
+    <button class="project-modal-close" type="button" aria-label="Close project details">
+      <img src="assets/modal-close.svg" alt="" />
+    </button>
+  </div>
+  <script>
+    document.querySelectorAll('.intro').forEach((element) => {
+      const copy = element.querySelector('.intro-copy');
+      const text = copy.textContent.trim();
+      const characters = Array.from(text, (character, index) => {
+        const span = document.createElement('span');
+        span.className = 'intro-char';
+        span.textContent = character;
+        span.style.animationDelay = `${index * 18}ms`;
+        return span;
+      });
+      copy.replaceChildren(...characters);
+    });
+
+    (() => {
+      const page = document.querySelector('.page');
+      const intros = [...page.querySelectorAll('.intro')];
+      if (!('IntersectionObserver' in window)) {
+        intros.forEach((element) => element.classList.add('is-typing'));
+        return;
+      }
+
+      let hasBeenVisible = false;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          intros.forEach((element) => element.classList.add('is-typing'));
+          hasBeenVisible = true;
+        } else if (hasBeenVisible) {
+          intros.forEach((element) => element.classList.remove('is-typing'));
+        }
+      }, { threshold: 0.2 });
+      observer.observe(page);
+    })();
+
+    (() => {
+      const workPage = document.querySelector('.work-page');
+      let charIndex = 0;
+      workPage.querySelectorAll('.work-title-line').forEach((line) => {
+        const characters = Array.from(line.textContent, (character) => {
+          const span = document.createElement('span');
+          span.className = 'work-title-char';
+          span.textContent = character;
+          span.style.animationDelay = `${charIndex++ * 18}ms`;
+          return span;
+        });
+        line.replaceChildren(...characters);
+      });
+
+      workPage.querySelectorAll('.project-card').forEach((card, index) => {
+        card.style.setProperty('--card-delay', `${Math.floor(index / 2) * 180}ms`);
+      });
+      workPage.classList.add('has-motion');
+
+      if (!('IntersectionObserver' in window)) {
+        workPage.classList.add('is-visible');
+        return;
+      }
+
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          workPage.classList.add('is-visible');
+        } else {
+          workPage.classList.remove('is-visible');
+        }
+      }, { threshold: 0.2 });
+      observer.observe(workPage);
+    })();
+
+    (() => {
+      const modal = document.querySelector('#project-modal');
+      const projectImage = modal.querySelector('.project-modal-image');
+      const closeButton = modal.querySelector('.project-modal-close');
+      let returnFocus = null;
+
+      const closeModal = () => {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        document.documentElement.classList.remove('modal-open');
+        document.documentElement.style.removeProperty('--modal-scrollbar-gap');
+        returnFocus?.focus();
+      };
+
+      document.querySelectorAll('.project-card--interactive').forEach((card) => {
+        card.addEventListener('click', () => {
+          returnFocus = card;
+          const imageSrc = card.dataset.modalImage || projectImage.dataset.src;
+          if (projectImage.getAttribute('src') !== imageSrc) projectImage.src = imageSrc;
+          projectImage.alt = card.dataset.modalAlt || 'Footybot project presentation, scroll to explore the complete design';
+          modal.classList.add('is-open');
+          modal.setAttribute('aria-hidden', 'false');
+          const scrollbarGap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+          document.documentElement.style.setProperty('--modal-scrollbar-gap', `${scrollbarGap}px`);
+          document.body.classList.add('modal-open');
+          document.documentElement.classList.add('modal-open');
+          modal.scrollTop = 0;
+          closeButton.focus();
+        });
+      });
+
+      closeButton.addEventListener('click', closeModal);
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+      });
+    })();
+
+    (() => {
+      const viewer = document.querySelector('#archive-model');
+      const assembly = document.querySelector('.folder-assembly');
+      const baseSpeed = -13;
+      const dragTurn = 0.007;
+      const maxDragStep = 12 * Math.PI / 180;
+      const dragAcceleration = 351.33;
+      const maxSpeed = 540;
+      const recoveryDuration = 2.5;
+      let pointerId = null;
+      let lastX = 0;
+      let lastDirection = 0;
+      let dragSpeed = Math.abs(baseSpeed);
+      let dragged = false;
+      let coast = null;
+      let modelReady = false;
+      let previousFrame = null;
+
+      viewer.addEventListener('load', () => {
+        modelReady = true;
+        assembly.classList.add('is-ready');
+      });
+
+      const setSpeed = (degreesPerSecond) => {
+        viewer.setAttribute('rotation-per-second', `${degreesPerSecond}deg`);
+      };
+
+      const startSwipeSpin = (direction, initialSpeed) => {
+        const endSpeed = Math.abs(baseSpeed);
+        const swipeSpeed = Math.sqrt(endSpeed * endSpeed + 2 * dragAcceleration * 240);
+        const startSpeed = Math.max(swipeSpeed, Math.min(maxSpeed, Math.abs(initialSpeed)));
+        const stoppingDistance = Math.max(0, (startSpeed * startSpeed - endSpeed * endSpeed) / (2 * dragAcceleration));
+        const distance = Math.max(240, stoppingDistance);
+        coast = {
+          type: 'spin', direction, speed: startSpeed, endSpeed,
+          distance, traveled: 0,
+        };
+      };
+
+      const animate = (now) => {
+        const deltaSeconds = previousFrame === null ? 0 : Math.min(0.05, (now-previousFrame)/1000);
+        previousFrame = now;
+        if (pointerId !== null && lastDirection !== 0) {
+          dragSpeed = Math.min(maxSpeed, dragSpeed + dragAcceleration*deltaSeconds);
+          setSpeed(lastDirection * dragSpeed);
+        } else if (coast) {
+          const step = dragAcceleration * deltaSeconds;
+          if (coast.type === 'spin') {
+            const previousSpeed = coast.speed;
+            coast.speed = Math.max(coast.endSpeed, coast.speed - step);
+            coast.traveled += (previousSpeed + coast.speed) * 0.5 * deltaSeconds;
+            setSpeed(coast.direction * coast.speed);
+            if (coast.traveled >= coast.distance) {
+              if (coast.direction === Math.sign(baseSpeed)) {
+                coast = null;
+                setSpeed(baseSpeed);
+              } else {
+                coast = { type: 'restore', startSpeed: coast.direction * coast.endSpeed, elapsed: 0 };
+              }
+            }
+          } else {
+            coast.elapsed += deltaSeconds;
+            const progress = Math.min(1, coast.elapsed / recoveryDuration);
+            const speed = coast.startSpeed + (baseSpeed - coast.startSpeed) * progress;
+            setSpeed(speed);
+            if (progress === 1) {
+              coast = null;
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      };
+      requestAnimationFrame(animate);
+
+      viewer.addEventListener('pointerdown', (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        if (!modelReady || typeof viewer.resetTurntableRotation !== 'function') return;
+        if (typeof viewer.positionAndNormalFromPoint === 'function' &&
+            !viewer.positionAndNormalFromPoint(event.clientX, event.clientY)) return;
+        pointerId = event.pointerId;
+        lastX = event.clientX;
+        dragged = false;
+        // Holding the pointer spins clockwise even before the cursor moves.
+        lastDirection = Math.sign(baseSpeed);
+        dragSpeed = Math.abs(baseSpeed);
+        coast = null;
+        setSpeed(baseSpeed);
+        viewer.setPointerCapture(pointerId);
+        viewer.classList.add('is-dragging');
+        event.preventDefault();
+      });
+
+      viewer.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== pointerId) return;
+        const deltaX = event.clientX - lastX;
+        if (deltaX !== 0) {
+          dragged = true;
+          lastDirection = Math.sign(deltaX);
+          setSpeed(lastDirection * dragSpeed);
+          const rotationStep = Math.max(-maxDragStep, Math.min(maxDragStep, deltaX * dragTurn));
+          viewer.resetTurntableRotation(viewer.turntableRotation + rotationStep);
+        }
+        lastX = event.clientX;
+        event.preventDefault();
+      });
+
+      const release = (event) => {
+        if (event.pointerId !== pointerId) return;
+        pointerId = null;
+        viewer.classList.remove('is-dragging');
+        if (dragged && lastDirection !== 0) {
+          startSwipeSpin(lastDirection, dragSpeed);
+        } else if (lastDirection !== 0) {
+          coast = { type: 'restore', startSpeed: lastDirection * dragSpeed, elapsed: 0 };
+        }
+      };
+      viewer.addEventListener('pointerup', release);
+      viewer.addEventListener('pointercancel', release);
+    })();
+  </script>
+</body>
+</html>

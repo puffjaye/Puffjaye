@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
   <title>Jaye — UI/UX Design</title>
+  <link rel="preload" href="outputs/project-archive-3d.glb" as="fetch" type="model/gltf-binary" crossorigin="anonymous" fetchpriority="high" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
   <style>
     @font-face {
@@ -224,6 +225,8 @@
           id="archive-model"
           class="archive-model"
           src="outputs/project-archive-3d.glb"
+          loading="eager"
+          reveal="auto"
           alt="A layered kraft paper project archive folder"
           camera-orbit="0deg 90deg auto"
           camera-target="auto auto auto"
